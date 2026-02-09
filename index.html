@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Dr. Shreya 🎉</title>
+<style>
+html, body { margin:0; padding:0; height:100%; width:100%; font-family:'Comic Sans MS', cursive; overflow:hidden; }
+section { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100vh; width:100vw; position:relative; }
+section.active { display:flex; }
+h1 { font-size:3rem; color:#fff; text-shadow:2px 2px #000; margin:10px; }
+p { font-size:1.2rem; color:#fff; margin:5px; }
+button { padding:10px 20px; font-size:1rem; border:none; border-radius:5px; cursor:pointer; margin-top:20px; z-index:10; position:relative; }
+#cake { font-size:8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; margin:20px auto; height:200px; width:200px; }
+.balloon { width:40px; height:60px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; position:absolute; cursor:pointer; animation: floatUp linear infinite; }
+@keyframes floatUp {0%{bottom:-60px; transform:rotate(0deg);}100%{bottom:110%; transform:rotate(360deg);}}
+.firework{width:6px;height:6px;border-radius:50%;position:absolute;background:white;animation:fwAnim 1s forwards;}
+@keyframes fwAnim{0%{transform:translate(0,0) scale(1);opacity:1;}100%{transform:translate(var(--x),var(--y)) scale(0.5);opacity:0;}}
+@keyframes sparkleAnim {0%{transform:scale(0);opacity:1;}100%{transform:scale(1.5);opacity:0;}}
+#giftBox { width:120px; height:120px; background:#ff6f61; display:flex; align-items:center; justify-content:center; font-size:2rem; color:#fff; border-radius:10px; cursor:pointer; user-select:none; margin:20px auto; transition: all 0.3s ease; }
+#message, #typedMessage { color:#fff; max-width:80%; margin:auto; font-size:1.2rem; line-height:1.5rem; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section id="page1" class="active" style="background: linear-gradient(45deg,#ff9a9e,#fad0c4);">
+  <h1>Happy Birthday Dr. Shreya! 🎉</h1>
+  <div id="cake">🎂</div>
+  <p>Tap the cake for confetti! 🎊</p>
+  <button id="next1">Next ➡️</button>
+</section>
+
+<!-- PAGE 2 -->
+<section id="page2" style="background: linear-gradient(45deg,#ffb347,#ffcc33);">
+  <h1>Let's Celebrate! 🎈</h1>
+  <p> 🥳🥳🥳</p>
+  <button id="next2">Next ➡️</button>
+</section>
+
+<!-- PAGE 3 -->
+<section id="page3" style="background: linear-gradient(45deg,#ff9a9e,#fad0c4);">
+  <h1 id="page3Heading"></h1>
+  <p>Click balloons for popping & wait for fireworks!</p>
+  <button id="next3">Next ➡️</button>
+</section>
+
+<!-- PAGE 4 -->
+<section id="page4" style="background: linear-gradient(45deg,#ff9a9e,#fad0c4);">
+  <h1>Special Birthday Message 💖</h1>
+  <p id="typedMessage"></p>
+  <p>Tap anywhere for sparkles! ✨</p>
+  <button id="next4">Next 🎁</button>
+</section>
+
+<!-- PAGE 5 -->
+<section id="page5" style="background: linear-gradient(45deg,#d291bc,#957dad);">
+  <h1>Your Birthday Gift 🎁</h1>
+  <p>Click on the gift box to open it! ✨</p>
+  <div id="giftBox">🎁</div>
+  <p id="message"></p>
+</section>
+
+<script>
+window.onload = function(){
+
+// --- Helpers ---
+function randomColor(){ const c=['#FFC0CB','#FFD700','#ADFF2F','#00FFFF','#FF69B4','#FF4500']; return c[Math.floor(Math.random()*6)]; }
+function createBalloon(x, container){ 
+  const balloon = document.createElement('div'); 
+  balloon.classList.add('balloon'); 
+  balloon.style.background = randomColor(); 
+  balloon.style.left = x+'px'; 
+  balloon.style.bottom = '-60px'; 
+  container.appendChild(balloon); 
+  balloon.style.animationDuration = (5+Math.random()*5)+'s'; 
+  balloon.addEventListener('click',()=>{ balloon.style.animationPlayState='paused'; balloon.style.transform='scale(0)'; balloon.style.transition='transform 0.2s'; setTimeout(()=>balloon.remove(),200); }); 
+  return balloon;
+}
+function createFirework(x,y, container){ 
+  for(let i=0;i<30;i++){ 
+    const f = document.createElement('div'); 
+    f.classList.add('firework'); 
+    f.style.left=x+'px'; f.style.top=y+'px'; 
+    const angle=Math.random()*2*Math.PI; 
+    const radius=50+Math.random()*50; 
+    f.style.setProperty('--x',Math.cos(angle)*radius+'px'); 
+    f.style.setProperty('--y',Math.sin(angle)*radius+'px'); 
+    f.style.background=randomColor(); 
+    container.appendChild(f); 
+    setTimeout(()=>f.remove(),1000); 
+  } 
+}
+function typeMessage(msg, el){ let i=0; el.textContent=''; function type(){ if(i<msg.length){ el.textContent+=msg[i]; i++; setTimeout(type,25); }} type(); }
+
+// --- Navigation & Sparkle listener ---
+let fireworkIntervals=[];
+let sparkleListener = function(e){
+  if(e.target.tagName==='BUTTON') return;
+  const s = document.createElement('div');
+  s.style.width='15px';
+  s.style.height='15px';
+  s.style.borderRadius='50%';
+  s.style.background='radial-gradient(circle,#fff,#ffd700,#ff69b4)';
+  s.style.position='absolute';
+  s.style.left=(e.clientX-7)+'px';
+  s.style.top=(e.clientY-7)+'px';
+  s.style.pointerEvents='none';
+  s.style.animation='sparkleAnim 1s forwards';
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1000);
+};
+
+function showPage(num){
+  const prev = document.querySelector('section.active');
+  prev.classList.remove('active');
+  prev.removeEventListener('click', sparkleListener);
+
+  const page = document.getElementById('page'+num);
+  page.classList.add('active');
+  page.addEventListener('click', sparkleListener);
+
+  fireworkIntervals.forEach(i=>clearInterval(i));
+  fireworkIntervals=[];
+
+  if(num===3) startPage3();
+  if(num===4) startPage4();
+}
+
+// --- PAGE1: Confetti ---
+document.getElementById('cake').addEventListener('click', ()=>{
+  for(let i=0;i<50;i++){
+    const conf = document.createElement('div');
+    conf.style.width='8px';
+    conf.style.height='8px';
+    conf.style.backgroundColor = randomColor();
+    conf.style.position='absolute';
+    conf.style.left=Math.random()*window.innerWidth+'px';
+    conf.style.top=Math.random()*window.innerHeight+'px';
+    conf.style.borderRadius='50%';
+    conf.style.opacity='0.8';
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),1500);
+  }
+});
+
+// --- PAGE3 ---
+function startPage3(){
+  const el=document.getElementById('page3Heading');
+  typeMessage("Dr. Shreya, you are truly amazing! 🎉", el);
+  const container=document.getElementById('page3');
+  for(let i=0;i<5;i++) createBalloon(Math.random()*window.innerWidth, container);
+  const fw=setInterval(()=>{ createFirework(Math.random()*window.innerWidth,Math.random()*window.innerHeight/2+50, container); },800);
+  fireworkIntervals.push(fw);
+}
+
+// --- PAGE4 ---
+function startPage4(){
+  typeMessage("Wishing you endless joy, love, and happiness. You are amazing, Dr. Shreya! 💖", document.getElementById('typedMessage'));
+}
+
+// --- PAGE5 ---
+let giftOpened=false;
+document.getElementById('giftBox').addEventListener('click', ()=>{
+  if(giftOpened) return;
+  giftOpened=true;
+  const box=document.getElementById('giftBox');
+  const container=document.getElementById('page5');
+  box.textContent="💖 Opened 💖";
+  box.style.background='#ffcc5c';
+  box.style.fontSize='1.5rem';
+  box.style.transform='scale(1.2)';
+  for(let i=0;i<15;i++) createBalloon(Math.random()*window.innerWidth, container);
+  const fw=setInterval(()=>{ createFirework(Math.random()*window.innerWidth,Math.random()*window.innerHeight/2+50, container); },800);
+  fireworkIntervals.push(fw);
+  const longMsg=`
+Dear Dr. Shreya,
+
+On your special day, I want you to know how much light and joy you bring to everyone around you.
+Your heart, your laughter, your kindness – they make the world a better place.
+I hope this birthday brings you endless happiness, love, and magical moments that you’ll cherish forever.
+
+Happy Birthday, Dr. Shreya! 💖🎉
+`;
+  typeMessage(longMsg, document.getElementById('message'));
+});
+
+// --- Next buttons ---
+document.getElementById('next1').addEventListener('click', ()=>showPage(2));
+document.getElementById('next2').addEventListener('click', ()=>showPage(3));
+document.getElementById('next3').addEventListener('click', ()=>showPage(4));
+document.getElementById('next4').addEventListener('click', ()=>showPage(5));
+
+}
+</script>
+
+</body>
+</html>
